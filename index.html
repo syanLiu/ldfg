@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>戈尔曼领导风格测评</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 25px;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+        }
+        
+        .question:hover {
+            background: #edf2f7;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .option:hover {
+            background: #f0f8ff;
+            border-color: #3498db;
+        }
+        
+        .option input {
+            margin-right: 8px;
+        }
+        
+        .submit-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto;
+            padding: 14px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .result-container {
+            display: none;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        
+        .result-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+        
+        .chart-container {
+            height: 400px;
+            margin-bottom: 30px;
+        }
+        
+        .style-description {
+            margin-bottom: 30px;
+        }
+        
+        .style-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #3498db;
+        }
+        
+        .style-name {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .score {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 1.2rem;
+        }
+        
+        .dominant-style {
+            background: linear-gradient(135deg, #fff 0%, #e8f4fc 100%);
+            border-left: 4px solid #e74c3c;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .dominant-title {
+            color: #e74c3c;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .style-details {
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+        
+        .style-details h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        
+        .style-details ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .style-details li {
+            margin-bottom: 8px;
+        }
+        
+        .progress-container {
+            margin-top: 15px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            border-radius: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eaeaea;
+            margin-top: 30px;
+        }
+        
+        .completion-message {
+            text-align: center;
+            margin: 15px 0;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                flex-direction: column;
+            }
+            
+            .option {
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>戈尔曼领导风格测评</h1>
+            <p class="subtitle">发现您的领导力优势与发展方向</p>
+        </header>
+        
+        <div class="content">
+            <form id="assessment-form">
+                <div class="question-container" id="questions-container">
+                    <!-- 题目将通过JavaScript动态加载 -->
+                </div>
+                
+                <div class="completion-message" id="completion-message"></div>
+                
+                <button type="button" class="submit-btn" id="submit-btn">提交测评</button>
+            </form>
+            
+            <div class="result-container" id="result-container">
+                <h2 class="result-title">测评结果</h2>
+                
+                <div class="chart-container">
+                    <canvas id="result-chart"></canvas>
+                </div>
+                
+                <div class="style-description" id="style-description">
+                    <!-- 风格描述将通过JavaScript动态生成 -->
+                </div>
+                
+                <div class="dominant-style" id="dominant-style">
+                    <!-- 主导风格将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>戈尔曼领导风格测评 &copy; 2023</p>
+        </div>
+    </div>
+
+    <script>
+        // 定义领导风格和对应的题目
+        const leadershipStyles = {
+            "领跑型": [
+                "我为自己和团队设定非常高的绩效标准。",
+                "我不断寻找让任务更快、更好完成的方法。",
+                "我通过先亲自示范来展示正确的工作方式。",
+                "当我看到工作未达标时，我会亲自介入。",
+                "我会给出详细的任务执行指示。",
+                "我期望他人跟上我的工作节奏。",
+                "我更关注快速取得结果，即使需要额外付出。",
+                "对于工作进度慢的人，我常感到不耐烦。",
+                "我通过示范来树立期望的行为。",
+                "当他人无法达到标准时，我会亲自解决问题。",
+                "我坚持让团队成员对我设定的高标准负责。",
+                "我期望快速的结果并密切监控进展。"
+            ],
+            "命令型": [
+                "我很少在决定工作方式前征求他人意见。",
+                "我给出明确、直接的指令，不留解释空间。",
+                "我密切监控团队成员的工作情况。",
+                "我依靠纠正性反馈来确保遵从。",
+                "我强调不遵从指令的后果。",
+                "在危机情况下，我会不咨询他人直接掌控局面。",
+                "我相信自己拥有做决定所需的全部信息。",
+                "我制定严格的规则并要求所有人遵守。",
+                "我清晰简洁地传达期望。",
+                "当需要快速服从时，我会果断行动。",
+                "当任务不明确时，我会给出明确指示。",
+                "在紧急情况下，我会使用权威确保遵从。"
+            ],
+            "愿景型": [
+                "我阐述组织应前往的清晰、鼓舞人心的愿景。",
+                "我通过描述理想的未来状态来激励他人。",
+                "我在保持总体权威的同时，让人参与愿景的塑造。",
+                "我经常沟通愿景与个人角色的关联。",
+                "我使用故事或隐喻让愿景更生动。",
+                "我鼓励他人看到自己的工作如何贡献于长期目标。",
+                "当外部环境变化时，我会调整愿景。",
+                "我激发对组织未来方向的热情。",
+                "我把日常任务与更宏大的战略愿景相联系。",
+                "我描绘成功的长远图景，让人清晰看到未来模样。",
+                "我将团队目标与组织的战略目标对齐。"
+            ],
+            "亲和型": [
+                "我高度重视团队内部和谐的关系。",
+                "我真诚关心员工的个人福祉。",
+                "我庆祝团队成员的个人里程碑和成就。",
+                "我鼓励公开分享情感和个人挑战。",
+                "我快速解决冲突以维护团队和谐。",
+                "我营造支持性氛围，让人敢于发声。",
+                "必要时，我会把人的需求置于任务完成之上。",
+                "我营造归属感和情感安全。",
+                "我认可并奖励合作行为。",
+                "我鼓励团队成员相互支持。",
+                "我庆祝团队成就以强化积极关系。",
+                "我积极倾听个人关切并以同理心回应。"
+            ],
+            "民主型": [
+                "在做影响他人的决定前，我会征求团队成员的意见。",
+                "我主持小组讨论以达成共识。",
+                "我重视多元观点，鼓励每个人贡献想法。",
+                "我定期召开会议，让所有人保持信息通畅并参与。",
+                "我将决策权委派给合适的人。",
+                "我相信团队能够自行找到合适的解决方案。",
+                "我让团队参与问题解决，而不是单方面下达方案。",
+                "我促进共识构建，而非强加个人观点。",
+                "在做重大决定前，我会寻求共识。",
+                "我鼓励共享成果的所有权。"
+            ],
+            "辅导型": [
+                "我帮助个人识别其优势与发展需求。",
+                "我与员工共同设定长期发展目标。",
+                "我提供持续的、既具挑战性又支持性的反馈。",
+                "我鼓励员工对自己的职业道路负责。",
+                "我安排挑战性任务以培养新技能。",
+                "我通过提问帮助他人自行寻找解决方案。",
+                "我在短期绩效需求与长期发展之间保持平衡。",
+                "我进行聚焦未来可能性的辅导对话。",
+                "我帮助员工将反馈转化为可执行的成长计划。",
+                "我指导员工发展自我领导能力。",
+                "我为每位员工制定符合其个人愿景的成长计划。"
+            ]
+        };
+
+        // 领导风格描述
+        const styleDescriptions = {
+            "领跑型": {
+                effective: "需要快速取得成果的高绩效团队、处理紧急任务、团队成员技能娴熟且高度自觉",
+                ineffective: "团队需要技能发展、需要建立信任和凝聚力、团队成员感到压力过大"
+            },
+            "命令型": {
+                effective: "危机情况、需要快速决策、处理紧急任务、团队成员需要明确指示",
+                ineffective: "需要创新和创造力的环境、团队需要自主权和参与感、长期团队发展"
+            },
+            "愿景型": {
+                effective: "组织变革期、需要明确方向、激励团队追求长期目标、建立共同愿景",
+                ineffective: "需要具体操作指导、处理日常细节、团队已经对目标非常清晰"
+            },
+            "亲和型": {
+                effective: "团队建设期、处理人际关系冲突、需要提高团队士气、建立信任环境",
+                ineffective: "需要快速决策、强调绩效标准、处理紧急任务、需要严格纪律"
+            },
+            "民主型": {
+                effective: "需要团队共识、收集多元观点、团队能力均衡且参与度高、复杂决策",
+                ineffective: "时间紧迫、团队成员缺乏必要信息、需要快速决策、危机情况"
+            },
+            "辅导型": {
+                effective: "团队成员有发展潜力、长期人才发展、需要提升团队能力、个人职业发展",
+                ineffective: "时间紧迫、团队成员拒绝改变、需要快速结果、团队成员技能已经很熟练"
+            }
+        };
+
+        // 评分选项文本
+        const ratingLabels = {
+            1: "完全不同意",
+            2: "不同意",
+            3: "不确定",
+            4: "同意",
+            5: "完全同意"
+        };
+
+        // 将题目打乱顺序
+        function shuffleQuestions() {
+            const allQuestions = [];
+            
+            // 将所有题目放入一个数组
+            for (const [style, questions] of Object.entries(leadershipStyles)) {
+                for (const question of questions) {
+                    allQuestions.push({
+                        style: style,
+                        text: question
+                    });
+                }
+            }
+            
+            // 打乱题目顺序
+            for (let i = allQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
+            }
+            
+            return allQuestions;
+        }
+
+        // 生成题目HTML
+        function generateQuestionsHTML() {
+            const questionsContainer = document.getElementById('questions-container');
+            const shuffledQuestions = shuffleQuestions();
+            
+            shuffledQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.id = `question-${index}`;
+                
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = `${index + 1}. ${q.text}`;
+                questionDiv.appendChild(questionText);
+                
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                for (let i = 1; i <= 5; i++) {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `q${index}`;
+                    input.value = i;
+                    input.required = true;
+                    input.id = `q${index}_${i}`;
+                    input.dataset.style = q.style;
+                    
+                    // 添加事件监听器，更新完成状态
+                    input.addEventListener('change', updateCompletionStatus);
+                    
+                    const label = document.createElement('label');
+                    label.textContent = ratingLabels[i];
+                    label.htmlFor = `q${index}_${i}`;
+                    
+                    optionDiv.appendChild(input);
+                    optionDiv.appendChild(label);
+                    optionsDiv.appendChild(optionDiv);
+                }
+                
+                questionDiv.appendChild(optionsDiv);
+                questionsContainer.appendChild(questionDiv);
+            });
+        }
+
+        // 更新完成状态
+        function updateCompletionStatus() {
+            const totalQuestions = document.querySelectorAll('.question').length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            const completionPercentage = Math.round((answeredQuestions / totalQuestions) * 100);
+            
+            const messageElement = document.getElementById('completion-message');
+            messageElement.textContent = `已完成: ${answeredQuestions}/${totalQuestions} 题 (${completionPercentage}%)`;
+            
+            if (answeredQuestions === totalQuestions) {
+                messageElement.style.color = '#2ecc71';
+                messageElement.style.fontWeight = 'bold';
+            } else {
+                messageElement.style.color = '#2c3e50';
+            }
+        }
+
+        // 计算各风格得分
+        function calculateScores() {
+            const scores = {
+                "领跑型": 0,
+                "命令型": 0,
+                "愿景型": 0,
+                "亲和型": 0,
+                "民主型": 0,
+                "辅导型": 0
+            };
+            
+            const questionCounts = {
+                "领跑型": leadershipStyles["领跑型"].length,
+                "命令型": leadershipStyles["命令型"].length,
+                "愿景型": leadershipStyles["愿景型"].length,
+                "亲和型": leadershipStyles["亲和型"].length,
+                "民主型": leadershipStyles["民主型"].length,
+                "辅导型": leadershipStyles["辅导型"].length
+            };
+            
+            const inputs = document.querySelectorAll('input[type="radio"]:checked');
+            
+            inputs.forEach(input => {
+                const style = input.dataset.style;
+                scores[style] += parseInt(input.value);
+            });
+            
+            // 计算平均分
+            const avgScores = {};
+            for (const style in scores) {
+                avgScores[style] = scores[style] / questionCounts[style];
+            }
+            
+            return {scores, avgScores, questionCounts};
+        }
+
+        // 生成柱状图
+        function generateChart(scores) {
+            const ctx = document.getElementById('result-chart').getContext('2d');
+            
+            const labels = Object.keys(scores);
+            const data = Object.values(scores);
+            
+            // 根据分数设置颜色
+            const backgroundColors = data.map(score => {
+                if (score >= 4) return '#2ecc71';
+                if (score >= 3) return '#3498db';
+                if (score >= 2) return '#f1c40f';
+                return '#e74c3c';
+            });
+            
+            // 销毁之前的图表（如果存在）
+            if (window.resultChart) {
+                window.resultChart.destroy();
+            }
+            
+            // 创建新图表
+            window.resultChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '平均得分',
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderColor: backgroundColors.map(color => color),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 5,
+                            title: {
+                                display: true,
+                                text: '平均得分'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `平均得分: ${context.parsed.x.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 生成各项得分表格
+        function generateStyleDescription(scores, avgScores, questionCounts) {
+            const descriptionContainer = document.getElementById('style-description');
+            descriptionContainer.innerHTML = '<h3>各项得分</h3>';
+            
+            // 按分数排序
+            const sortedStyles = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+            
+            sortedStyles.forEach(style => {
+                const styleDiv = document.createElement('div');
+                styleDiv.className = 'style-item';
+                
+                const styleName = document.createElement('div');
+                styleName.className = 'style-name';
+                styleName.textContent = `${style}`;
+                styleDiv.appendChild(styleName);
+                
+                const scoreInfo = document.createElement('div');
+                scoreInfo.innerHTML = `总分: <span class="score">${scores[style]}</span> / ${questionCounts[style] * 5} | 平均分: <span class="score">${avgScores[style].toFixed(2)}</span> / 5.00`;
+                styleDiv.appendChild(scoreInfo);
+                
+                descriptionContainer.appendChild(styleDiv);
+            });
+        }
+
+        // 生成主导风格描述
+        function generateDominantStyle(scores) {
+            const dominantContainer = document.getElementById('dominant-style');
+            
+            // 按分数排序
+            const sortedStyles = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+            const dominantStyle = sortedStyles[0];
+            const dominantScore = scores[dominantStyle];
+            const styleDescription = styleDescriptions[dominantStyle];
+            
+            dominantContainer.innerHTML = `
+                <div class="dominant-title">您的主导领导风格是：${dominantStyle}</div>
+                <p style="text-align: center;">平均得分：<span class="score">${dominantScore.toFixed(2)}</span> / 5.00</p>
+                <div class="progress-container" style="text-align: center;">
+                    <div>领导力强度</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(dominantScore / 5) * 100}%"></div>
+                    </div>
+                </div>
+                
+                <div class="style-details">
+                    <h3>${dominantStyle}领导风格特点</h3>
+                    <p>您的主导领导风格是<strong>${dominantStyle}</strong>，这种风格的特点是${getStyleCharacteristics(dominantStyle)}。</p>
+                    
+                    <h3>有效场景</h3>
+                    <p>这种领导风格通常在以下场景下是有效的：${styleDescription.effective}。</p>
+                    
+                    <h3>无效场景</h3>
+                    <p>但在其他场景下可能效果有限，比如：${styleDescription.ineffective}。</p>
+                    
+                    <h3>发展建议</h3>
+                    <p>${getDevelopmentAdvice(dominantStyle)}</p>
+                </div>
+            `;
+        }
+
+        // 获取领导风格特点
+        function getStyleCharacteristics(style) {
+            const characteristics = {
+                "领跑型": "设定高标准、注重绩效、以身作则、追求卓越",
+                "命令型": "果断决策、明确指令、强调服从、掌控局面",
+                "愿景型": "描绘未来、激励人心、明确方向、建立共识",
+                "亲和型": "关注关系、建立信任、促进和谐、支持员工",
+                "民主型": "鼓励参与、收集意见、达成共识、共同决策",
+                "辅导型": "培养人才、关注发展、提供反馈、促进成长"
+            };
+            return characteristics[style] || "具有独特的特点和优势";
+        }
+
+        // 获取发展建议
+        function getDevelopmentAdvice(style) {
+            const advice = {
+                "领跑型": "尝试在适当情况下降低标准，给予团队成员更多自主权，关注团队成员的感受和发展需求。",
+                "命令型": "在非紧急情况下，尝试更多地征求团队成员的意见，给予他们更多参与决策的机会。",
+                "愿景型": "确保愿景与日常工作的连接，提供更具体的实施指导，关注短期目标的实现。",
+                "亲和型": "在需要时勇于做出困难决策，适当强调绩效标准，平衡人际关系与任务完成。",
+                "民主型": "在时间紧迫时学会快速决策，明确决策权限，避免过度依赖共识。",
+                "辅导型": "平衡发展需求与绩效要求，在必要时直接提供解决方案而非总是引导发现。"
+            };
+            return advice[style] || "尝试了解和使用其他领导风格，以增强您的领导力灵活性。";
+        }
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            generateQuestionsHTML();
+            
+            // 初始化完成状态
+            updateCompletionStatus();
+            
+            document.getElementById('submit-btn').addEventListener('click', function() {
+                // 检查是否所有题目都已作答
+                const totalQuestions = document.querySelectorAll('.question').length;
+                const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+                
+                if (answeredQuestions < totalQuestions) {
+                    alert(`请完成所有题目，还有 ${totalQuestions - answeredQuestions} 道题目未作答。`);
+                    return;
+                }
+                
+                // 计算得分
+                const {scores, avgScores, questionCounts} = calculateScores();
+                
+                // 显示结果
+                document.getElementById('result-container').style.display = 'block';
+                
+                // 生成图表
+                generateChart(avgScores);
+                
+                // 生成各项得分
+                generateStyleDescription(scores, avgScores, questionCounts);
+                
+                // 生成主导风格
+                generateDominantStyle(avgScores);
+                
+                // 滚动到结果区域
+                document.getElementById('result-container').scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
